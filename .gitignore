@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+
+data/
+runs/
+report/figures/*.png
+!report/figures/.gitkeep
+checkpoints/
+*.pt
+*.pth
+# report/figures/*.png are committed so plots render in REPORT.md / BENCHMARK.md on GitHub
+
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.DS_Store
+Thumbs.db

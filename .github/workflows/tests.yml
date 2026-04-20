@@ -1,0 +1,45 @@
+name: tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies (CPU-only torch)
+        run: |
+          python -m pip install --upgrade pip
+          # Pin to CPU wheels to keep CI fast and free.
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy matplotlib
+
+      - name: Run PrunableLinear tests
+        run: python tests/test_prunable.py
+
+      - name: Run Hard Concrete tests
+        run: python tests/test_hard_concrete.py
+
+      - name: Run baselines + metrics tests
+        run: python tests/test_baselines_and_metrics.py
+
+      - name: Smoke train (1 epoch, subset)
+        run: python main.py --quick --run-dir runs/ci_smoke
